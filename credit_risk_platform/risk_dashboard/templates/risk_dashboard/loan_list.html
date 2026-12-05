@@ -1,0 +1,38 @@
+{% extends "risk_dashboard/base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Loans</h1>
+    <a href="{% url 'loan_create' %}" class="btn btn-primary">+ New Loan</a>
+</div>
+
+<form method="get" class="search-bar">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by loan ID or borrower…">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Loan ID</th><th>Borrower</th><th>Principal</th>
+            <th>Rate</th><th>Term</th><th>Status</th><th>Purpose</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in loans %}
+        <tr>
+            <td>{{ l.loan_id }}</td>
+            <td>{{ l.borrower.full_name }}</td>
+            <td>${{ l.principal_amount|floatformat:2 }}</td>
+            <td>{{ l.interest_rate }}%</td>
+            <td>{{ l.term_months }} mo</td>
+            <td><span class="status status-{{ l.status|lower }}">{{ l.get_status_display }}</span></td>
+            <td>{{ l.purpose }}</td>
+            <td><a href="{% url 'payment_create_for_loan' l.id %}" class="btn btn-sm">Record Payment</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No loans found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

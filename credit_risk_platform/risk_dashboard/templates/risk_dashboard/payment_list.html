@@ -1,0 +1,36 @@
+{% extends "risk_dashboard/base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Payments</h1>
+    <a href="{% url 'payment_create' %}" class="btn btn-primary">+ New Payment</a>
+</div>
+
+<form method="get" class="search-bar">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by loan ID or borrower…">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Loan</th><th>Borrower</th><th>Amount</th>
+            <th>Date</th><th>Days Late</th><th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in payments %}
+        <tr>
+            <td>{{ p.loan.loan_id }}</td>
+            <td>{{ p.loan.borrower.full_name }}</td>
+            <td>${{ p.amount_paid|floatformat:2 }}</td>
+            <td>{{ p.payment_date }}</td>
+            <td>{{ p.days_late }}</td>
+            <td>{{ p.notes|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No payments found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "risk_dashboard/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+
+<div class="buttons-right mb-5">
+    <a href="{% url 'borrower_create' %}" class="btn">+ Borrower</a>
+    <a href="{% url 'loan_create' %}" class="btn">+ Loan</a>
+    <a href="{% url 'payment_create' %}" class="btn">+ Payment</a>
+</div><hr>
+<h1>Loan Behavior Analysis</h1>
+
+<section class="kpi-grid">
+    <div class="kpi">
+        <h3>Borrowers</h3>
+        <p>{{ total_borrowers }}</p>
+    </div>
+    <div class="kpi">
+        <h3>Total Loans</h3>
+        <p>{{ total_loans }}</p>
+    </div>
+    <div class="kpi">
+        <h3>Active Loans</h3>
+        <p>{{ active_loans }}</p>
+    </div>
+    <div class="kpi">
+        <h3>Total Disbursed</h3>
+        <p>${{ total_disbursed|floatformat:2 }}</p>
+    </div>
+    <div class="kpi warn">
+        <h3>Delinquency Rate</h3>
+        <p>{{ delinquency_rate }}%</p>
+    </div>
+    <div class="kpi">
+        <h3>Avg Rate &lt;600</h3>
+        <p>{{ high_risk_avg_rate }}%</p>
+    </div>
+    <div class="kpi">
+        <h3>Avg Rate 750+</h3>
+        <p>{{ low_risk_avg_rate }}%</p>
+    </div>
+</section>
+
+<section class="charts-grid">
+    <div class="chart-card">
+        <canvas id="statusChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <canvas id="purposeChart"></canvas>
+    </div>
+    <div class="chart-card wide">
+        <canvas id="monthlyChart"></canvas>
+    </div>
+</section>
+
+<section class="table-card">
+    <h2>Top 5 Borrowers by Exposure</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Name</th><th>Credit Score</th><th>Risk</th><th>Total Exposure</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in top_borrowers %}
+            <tr>
+                <td>{{ b.borrower_id }}</td>
+                <td>{{ b.full_name }}</td>
+                <td>{{ b.credit_score }}</td>
+                <td><span class="badge badge-{{ b.risk_band|lower|cut:' ' }}">{{ b.risk_band }}</span></td>
+                <td>${{ b.exposure|default:0|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">No borrowers yet. <a href="{% url 'borrower_create' %}">Add the first one</a>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script>
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ status_labels|safe }},
+            datasets: [{
+                data: {{ status_data|safe }},
+                backgroundColor: ['#22c55e', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6']
+            }]
+        },
+        options: { plugins: { title: { display: true, text: 'Loan Status Distribution' } } }
+    });
+
+    new Chart(document.getElementById('purposeChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ purpose_labels|safe }},
+            datasets: [{
+                label: 'Loans',
+                data: {{ purpose_data|safe }},
+                backgroundColor: '#3b82f6'
+            }]
+        },
+        options: {
+            plugins: { title: { display: true, text: 'Top Loan Purposes' } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: {{ monthly_labels|safe }},
+            datasets: [{
+                label: 'Loans Issued',
+                data: {{ monthly_data|safe }},
+                tension: 0.35,
+                borderColor: '#8b5cf6',
+                backgroundColor: 'rgba(139,92,246,0.15)',
+                fill: true
+            }]
+        },
+        options: { plugins: { title: { display: true, text: 'Loans Issued (Last 6 Months)' } } }
+    });
+</script>
+
+{% endblock %}
